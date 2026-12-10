@@ -1,0 +1,51 @@
+.extension-page { background:#29292c; }
+.extension-page body { width:520px; max-width:100%; min-width:360px; margin:0; }
+.extension-page #root { min-height:0; width:100%; display:block; padding:0; background:none; }
+.extension-shell { width:100%; padding:18px 22px 8px; }
+.extension-header { display:flex; align-items:center; gap:12px; margin-bottom:22px; }
+.extension-home { display:flex; align-items:center; gap:9px; padding:0; }
+.extension-home strong { font-size:14px; font-weight:550; }
+.extension-home .app-mark { font-size:25px; }
+.extension-publisher { font-size:10px; color:var(--muted); border-left:1px solid var(--line); padding-left:12px; }
+.extension-actions { display:flex; margin-left:auto; gap:6px; }
+.extension-actions button { display:grid; place-items:center; width:30px; height:30px; border-radius:8px; color:var(--muted); }
+.extension-actions button:hover { background:#ffffff0b; }
+.extension-grid { gap:22px 24px; }
+.extension-page .widget-footer { gap:8px; }
+.extension-page .widget-footer > span { font-size:10px; }
+.extension-welcome { padding:10px 0 18px; }
+.extension-welcome h1 { font-size:25px; letter-spacing:-.8px; font-weight:500; margin:8px 0 13px; }
+.extension-welcome p, .extension-description { font-size:12px; line-height:1.7; color:var(--muted); margin:8px 0 12px; }
+.extension-provider-list { margin-top:15px; padding-top:14px; border-top:1px solid var(--line); }
+.extension-provider-list h2 { font-size:10px; font-weight:500; color:var(--muted); margin:0 0 10px; }
+.extension-provider-list > div { display:flex; flex-wrap:wrap; gap:6px; }
+.extension-provider-list button { display:flex; align-items:center; gap:6px; padding:7px 8px; background:#ffffff05; border:1px solid var(--line); border-radius:7px; font-size:11px; }
+.extension-provider-list button:hover { background:#ffffff0c; }
+.extension-provider-list .brand { width:15px; height:16px; }
+.extension-alerts { display:flex; align-items:flex-start; gap:8px; margin-top:16px; color:var(--muted); font-size:11px; line-height:1.6; }
+.extension-alerts input { accent-color:#d3dfbe; margin-top:3px; }
+.extension-footnote { font-size:10px; color:#aaa8b0; line-height:1.6; border-top:1px solid var(--line); padding-top:12px; margin-top:14px; }
+.extension-setup-title { display:flex; align-items:center; gap:10px; margin:16px 0; }
+.extension-setup-title h1 { font-size:22px; font-weight:500; letter-spacing:-.6px; }
+.extension-back { display:flex; align-items:center; gap:5px; font-size:11px; color:var(--muted); padding:0; }
+.extension-steps { display:flex; list-style:none; padding:0; gap:20px; margin:18px 0; }
+.extension-steps li { font-size:11px; color:var(--muted); display:flex; align-items:center; gap:6px; }
+.extension-steps li span { display:grid; place-items:center; width:21px; height:21px; background:#ffffff08; border-radius:50%; }
+.extension-steps li[aria-current] { color:var(--accent); }
+.extension-steps li[aria-current] span { background:#d3dfbe18; }
+.extension-mode { display:flex; background:#0002; padding:4px; border-radius:9px; margin-bottom:14px; }
+.extension-mode button { flex:1; border-radius:6px; padding:8px; font-size:12px; }
+.extension-mode button[aria-pressed=true] { background:#ffffff0d; color:var(--accent); }
+.extension-buttons { display:flex; align-items:center; flex-wrap:wrap; gap:12px; margin:16px 0; }
+.extension-page .primary,.extension-page .secondary { gap:10px; }
+.extension-advanced { border-top:1px solid var(--line); padding:14px 0; margin-top:12px; }
+.extension-advanced summary { cursor:pointer; font-size:12px; color:#d5d2db; }
+.extension-notice { border:1px solid #d3dfbe20; background:#d3dfbe08; font-size:11px; color:#d3dfbe; border-radius:8px; padding:11px; line-height:1.7; margin-bottom:14px; overflow-wrap:anywhere; }
+.extension-page fieldset:not(.window-editor) { min-width:0; border:0; padding:0; margin:0; }
+.extension-page .field-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.extension-page .field { margin:12px 0; }
+.extension-page .field input,.extension-page .field select { min-height:38px; }
+.extension-page .inline-error { margin:0 0 16px; }
+.setup-tab body { width:auto; min-width:360px; }
+.setup-tab .extension-shell { max-width:620px; margin:24px auto; padding:24px 30px; border:1px solid var(--line); border-radius:20px; }
+@media(max-width:519px) { .extension-page body { width:100%; } .extension-shell { padding:16px; } .extension-publisher { display:none; } }

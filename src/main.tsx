@@ -1,0 +1,11 @@
+import { createRoot } from 'react-dom/client';
+import App from './App';
+import SettingsApp from './SettingsApp';
+import { native } from './native';
+import './styles.css';
+import './widget.css';
+import './wizard.css';
+const settings = new URLSearchParams(location.search).has('settings');
+document.documentElement.classList.toggle('desktop', native || new URLSearchParams(location.search).has('widget'));
+document.documentElement.classList.toggle('settings-page', settings);
+createRoot(document.getElementById('root')!).render(settings ? <SettingsApp/> : <App/>);

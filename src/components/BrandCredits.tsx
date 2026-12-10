@@ -1,0 +1,5 @@
+import { branding } from '../branding';
+export function BrandCredits({ compact = false }: { compact?: boolean }) {
+  if (compact) return <details className="brand-credits compact-credits"><summary>About Quota · {branding.company}</summary><p>Created by <strong>{branding.author}</strong> with {branding.company}.</p><p>Free & open source · {branding.license} license.</p><a href={branding.repository} target="_blank" rel="noreferrer">Source code on GitHub ↗</a></details>;
+  return <section className="settings-section brand-credits" aria-label="About Quota"><span className="eyebrow">MADE BY 365 XPERTS LTD</span><h2>A little more headroom.</h2><p><strong>Quota</strong> is created by <strong>{branding.author}</strong> with <strong>{branding.company}</strong>. Free to use, share, and modify under the {branding.license} license.</p><p>Independent software. Provider names and logos belong to their respective owners; Quota is not affiliated with or endorsed by those providers.</p><p className="brand-source">github.com/Mahmoud-Elgendi/quota-widget</p></section>;
+}

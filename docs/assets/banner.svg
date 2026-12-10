@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="480" viewBox="0 0 1280 480" role="img" aria-labelledby="title desc">
+  <title id="title">Quota · by Mahmoud Elgendi and 365 Xperts Ltd</title>
+  <desc id="desc">AI quotas, quietly in view. Free and open source for desktop and Chrome.</desc>
+  <defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#17191a"/><stop offset="1" stop-color="#30352e"/></linearGradient><linearGradient id="card" x2="1" y2="1"><stop stop-color="#383b36"/><stop offset="1" stop-color="#242627"/></linearGradient></defs>
+  <rect width="1280" height="480" rx="28" fill="url(#bg)"/>
+  <g font-family="Segoe UI,Arial,sans-serif">
+    <rect x="64" y="60" width="62" height="62" rx="18" fill="#d3dfbe"/>
+    <circle cx="91" cy="86" r="12" fill="none" stroke="#242a22" stroke-width="6"/><path d="M100 91v16" stroke="#242a22" stroke-width="6"/><circle cx="111" cy="103" r="3" fill="#242a22"/>
+    <text x="143" y="102" fill="#efeff1" font-size="38" font-weight="600" letter-spacing="-1">quota</text>
+    <text x="67" y="181" fill="#d3dfbe" font-size="13" letter-spacing="3">365 XPERTS LTD · MAHMOUD ELGENDI</text>
+    <text x="64" y="251" fill="#efeff1" font-size="54" letter-spacing="-2">A little more headroom.</text>
+    <text x="67" y="294" fill="#b4b2b9" font-size="22">AI quotas, quietly in view.</text>
+    <rect x="66" y="349" width="248" height="38" rx="19" fill="#d3dfbe" fill-opacity=".1" stroke="#d3dfbe" stroke-opacity=".2"/>
+    <text x="85" y="374" fill="#d3dfbe" font-size="14">FREE &amp; OPEN SOURCE · MIT</text>
+    <text x="67" y="427" fill="#b4b2b9" font-size="14">WINDOWS + macOS SOURCE · CHROME EXTENSION</text>
+    <g transform="translate(878 78)">
+      <rect width="324" height="324" rx="26" fill="url(#card)" stroke="#ffffff" stroke-opacity=".13"/>
+      <text x="28" y="43" fill="#d3dfbe" font-size="12" letter-spacing="2">YOUR WORKSPACE</text>
+      <text x="28" y="91" fill="#efeff1" font-size="21">Claude</text><text x="296" y="125" text-anchor="end" fill="#efeff1" font-size="21" font-weight="600">71% left</text>
+      <rect x="28" y="142" width="268" height="6" rx="3" fill="#ffffff" fill-opacity=".12"/><rect x="28" y="142" width="190" height="6" rx="3" fill="#d3dfbe"/>
+      <text x="28" y="174" fill="#b4b2b9" font-size="14">Resets in 4 hrs</text>
+      <path d="M28 201h268" stroke="#ffffff" stroke-opacity=".08"/>
+      <text x="28" y="238" fill="#efeff1" font-size="20">Google Flow</text><text x="28" y="272" fill="#efeff1" font-size="24" font-weight="600">1,050 AI credits</text>
+      <text x="28" y="303" fill="#b4b2b9" font-size="12">Illustration · sample data</text>
+    </g>
+  </g>
+</svg>

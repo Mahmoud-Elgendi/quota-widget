@@ -1,0 +1,37 @@
+{
+  "name": "quota-desktop",
+  "private": true,
+  "version": "0.1.0",
+  "description": "A compact AI subscription quota widget and Chrome extension by Mahmoud Elgendi and 365 Xperts Ltd.",
+  "author": "Mahmoud Elgendi (https://github.com/Mahmoud-Elgendi)",
+  "license": "MIT",
+  "homepage": "https://github.com/Mahmoud-Elgendi/quota-widget",
+  "repository": { "type": "git", "url": "https://github.com/Mahmoud-Elgendi/quota-widget.git" },
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "tsc -b && vite build",
+    "test": "vitest run",
+    "tauri": "tauri",
+    "desktop": "node scripts/desktop.mjs",
+    "extension:build": "tsc -b && node scripts/build-extension.mjs",
+    "extension:dev": "vite --config extension.vite.config.ts"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "^2.13.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.0.0",
+    "@tauri-apps/cli": "^2.13.0",
+    "@types/chrome": "^0.3.10",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "tailwindcss": "^4.0.0",
+    "typescript": "^5.9.0",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
+  }
+}
