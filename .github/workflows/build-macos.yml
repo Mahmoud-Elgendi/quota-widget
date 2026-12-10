@@ -1,0 +1,79 @@
+name: Build macOS release
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Release tag or commit to build
+        required: true
+        default: v0.1.0
+
+permissions:
+  contents: read
+
+jobs:
+  macos:
+    runs-on: macos-latest
+    timeout-minutes: 60
+    env:
+      APPLE_SIGNING_IDENTITY: '-'
+      MACOSX_DEPLOYMENT_TARGET: '14.0'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+      - run: npm ci
+      - run: npm test
+      - name: Build universal app and disk image
+        run: npm run tauri build -- --target universal-apple-darwin --bundles app,dmg
+      - name: Verify architectures, bundle, and disk image
+        shell: bash
+        run: |
+          set -euo pipefail
+          APP=src-tauri/target/universal-apple-darwin/release/bundle/macos/Quota.app
+          BIN="$APP/Contents/MacOS/quota-desktop"
+          mkdir -p release-macos
+          lipo -verify_arch x86_64 arm64 "$BIN"
+          codesign --verify --deep --strict --verbose=2 "$APP"
+          codesign --display --verbose=2 "$APP" 2>release-macos/signature.txt
+          /usr/libexec/PlistBuddy -c 'Print :LSMinimumSystemVersion' "$APP/Contents/Info.plist" | tee release-macos/minimum-macos.txt
+          lipo -archs "$BIN" | tee release-macos/architectures.txt
+          for image in src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg; do
+            hdiutil verify "$image"
+            cp "$image" release-macos/
+          done
+          ditto -c -k --sequesterRsrc --keepParent "$APP" release-macos/Quota_0.1.0_universal.app.zip
+          git rev-parse HEAD > release-macos/source-commit.txt
+      - name: Native startup smoke test
+        shell: bash
+        run: |
+          set -euo pipefail
+          BIN=src-tauri/target/universal-apple-darwin/release/bundle/macos/Quota.app/Contents/MacOS/quota-desktop
+          "$BIN" >release-macos/startup.log 2>&1 &
+          app_pid=$!
+          trap 'kill "$app_pid" 2>/dev/null || true' EXIT
+          sleep 8
+          if ! kill -0 "$app_pid" 2>/dev/null; then
+            cat release-macos/startup.log
+            echo 'App exited during startup smoke test' >&2
+            exit 1
+          fi
+          echo 'Native app remained running for the startup smoke test.' | tee release-macos/startup-result.txt
+      - name: Checksums
+        run: |
+          cd release-macos
+          shasum -a 256 *.dmg *.app.zip > SHA256SUMS-macos.txt
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: quota-macos-universal
+          path: release-macos/
+          if-no-files-found: error
+          retention-days: 14
