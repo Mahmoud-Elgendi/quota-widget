@@ -29,6 +29,13 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: aarch64-apple-darwin,x86_64-apple-darwin
+      - uses: actions/cache@v5
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            src-tauri/target
+          key: macos-universal-${{ runner.arch }}-${{ hashFiles('src-tauri/Cargo.lock') }}
       - run: npm ci
       - run: npm test
       - name: Build universal app and disk image
@@ -40,17 +47,17 @@ jobs:
           APP=src-tauri/target/universal-apple-darwin/release/bundle/macos/Quota.app
           BIN="$APP/Contents/MacOS/quota-desktop"
           mkdir -p release-macos
-          lipo -verify_arch x86_64 arm64 "$BIN"
+          ditto -c -k --sequesterRsrc --keepParent "$APP" release-macos/Quota_0.1.0_universal.app.zip
+          cp src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg release-macos/
+          git rev-parse HEAD > release-macos/source-commit.txt
+          lipo "$BIN" -verify_arch x86_64 arm64
           codesign --verify --deep --strict --verbose=2 "$APP"
           codesign --display --verbose=2 "$APP" 2>release-macos/signature.txt
           /usr/libexec/PlistBuddy -c 'Print :LSMinimumSystemVersion' "$APP/Contents/Info.plist" | tee release-macos/minimum-macos.txt
-          lipo -archs "$BIN" | tee release-macos/architectures.txt
+          lipo "$BIN" -archs | tee release-macos/architectures.txt
           for image in src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg; do
             hdiutil verify "$image"
-            cp "$image" release-macos/
           done
-          ditto -c -k --sequesterRsrc --keepParent "$APP" release-macos/Quota_0.1.0_universal.app.zip
-          git rev-parse HEAD > release-macos/source-commit.txt
       - name: Native startup smoke test
         shell: bash
         run: |
