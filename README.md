@@ -18,9 +18,9 @@ Created by **[Mahmoud Elgendi](https://github.com/Mahmoud-Elgendi)** with **365 
 | --- | --- |
 | Windows x64 | Download `Quota_0.1.0_x64-setup.exe`, run setup, then connect your providers. Per-user installation normally needs no admin rights. Internet is needed if setup must install WebView2. |
 | Chrome | Download `Quota-Chrome-0.1.0.zip`, extract it, open `chrome://extensions`, enable **Developer mode**, choose **Load unpacked**, and select the folder containing `manifest.json`. Keep that folder in place. |
-| macOS 14+ | Build from source on a Mac. A signed/notarized Mac download is not provided yet. |
+| macOS 14+ · Apple Silicon + Intel | Download `Quota_0.1.0_universal.dmg`, open it, and drag Quota into Applications. An app ZIP is also available. See [Mac installation and signing notes](docs/macos.md). |
 
-**Early release:** the Windows installer is self-signed as `365-Xperts Ltd`; other PCs do not automatically trust that certificate, and Windows may warn. Managed devices may require IT approval. The Chrome build is an unpacked extension, not a Chrome Web Store listing. Android is not supported.
+**Early release:** the Windows installer is self-signed as `365-Xperts Ltd`; other PCs do not automatically trust that certificate, and Windows may warn. The Mac build is ad-hoc signed, not Apple Developer ID signed or notarized; Gatekeeper may block the first launch. Managed devices may require IT approval. The Chrome build is an unpacked extension, not a Chrome Web Store listing. Android is not supported.
 
 ## A small place for your headroom
 
@@ -60,6 +60,20 @@ Manual metadata is available for every provider. Several web endpoints are undoc
 </details>
 
 *All screenshots use explicitly labeled sample/preview screens. [Chrome setup and permissions](extension/README.md) · [Full desktop setup](SETUP.md)*
+
+### Setup and settings walkthrough
+
+The [complete visual guide](docs/visual-guide.md) covers provider selection, sign-in, automatic verification, manual quota entry, completion, general settings, billing/reset-bank metadata, API keys, and advanced endpoints. It distinguishes browser previews from native authentication and shows a real manual-tracking completion example.
+
+<details><summary>View general settings and notifications</summary>
+<p><img src="docs/screenshots/settings-general.jpg" alt="General settings, sync interval, position lock, notifications, and company credits in the browser design preview" width="800"></p>
+</details>
+
+<details><summary>View provider settings and manual quotas</summary>
+<p><img src="docs/screenshots/settings-provider.jpg" alt="Provider settings with illustrative manual quota and billing metadata" width="800"></p>
+</details>
+
+[Open all process and settings screenshots →](docs/visual-guide.md)
 
 ## Build from source
 
