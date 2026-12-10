@@ -81,6 +81,12 @@ Load the resulting `extension-dist` folder in Chrome. `npm run dev` is a desktop
 
 Run checks with `npm test`, `npm run build`, and `npm run extension:build`. Native checks, packaging commands, and platform limits are documented in [SETUP.md](SETUP.md). GitHub Actions checks Windows and macOS builds; a passing CI build does not validate real-provider login or OS behavior.
 
+## About 365 Xperts Ltd
+
+[365 Xperts Ltd](https://365-xperts.com/) provides ERP, data analytics, AI integration, enterprise support, and technical training, with a focus on GCC enterprises. Services include Microsoft Dynamics 365, Odoo, Power BI, and Azure-based data solutions.
+
+**Contact:** [sales@365xperts.com](mailto:sales@365xperts.com) · [Project enquiry form](https://365-xperts.com/#contact) · [Company profile, services, and address](docs/365-xperts.md)
+
 ## Contribute and report issues
 
 Bug reports and adapter fixes are welcome. See [contributing](CONTRIBUTING.md), [security and privacy](SECURITY.md), [credits](CREDITS.md), and [brand guidelines](docs/brand-guidelines.md).

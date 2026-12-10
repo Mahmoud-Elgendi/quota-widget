@@ -1,6 +1,8 @@
 # Credits
 
-**Created by [Mahmoud Elgendi](https://github.com/Mahmoud-Elgendi) with 365 Xperts Ltd.**
+**Created by [Mahmoud Elgendi](https://github.com/Mahmoud-Elgendi) with [365 Xperts Ltd](https://365-xperts.com/).**
+
+Learn more about [the company's services and contact details](docs/365-xperts.md).
 
 Mahmoud conceived and directed Quota, including the compact desktop experience, provider connection workflow, and companion Chrome extension. 365 Xperts Ltd is credited for the project and its distribution. The software is free and open source under the [MIT license](LICENSE).
 
