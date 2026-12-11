@@ -16,9 +16,9 @@ Created by **[Mahmoud Elgendi](https://github.com/Mahmoud-Elgendi)** with **365 
 
 | Edition | Installation |
 | --- | --- |
-| Windows x64 | Download `Quota_0.1.0_x64-setup.exe`, run setup, then connect your providers. Per-user installation normally needs no admin rights. Internet is needed if setup must install WebView2. |
-| Chrome | Download `Quota-Chrome-0.1.0.zip`, extract it, open `chrome://extensions`, enable **Developer mode**, choose **Load unpacked**, and select the folder containing `manifest.json`. Keep that folder in place. |
-| macOS 14+ · Apple Silicon + Intel | Download `Quota_0.1.0_universal.dmg`, open it, and drag Quota into Applications. An app ZIP is also available. See [Mac installation and signing notes](docs/macos.md). |
+| Windows x64 | Download `Quota_0.1.1_x64-setup.exe`, run setup, then connect your providers. Per-user installation normally needs no admin rights. Internet is needed if setup must install WebView2. |
+| Chrome | Download `Quota-Chrome-0.1.1.zip`, extract it, open `chrome://extensions`, enable **Developer mode**, choose **Load unpacked**, and select the folder containing `manifest.json`. Keep that folder in place. |
+| macOS 14+ · Apple Silicon + Intel | Download `Quota_0.1.1_universal.dmg`, open it, and drag Quota into Applications. An app ZIP is also available. See [Mac installation and signing notes](docs/macos.md). |
 
 **Early release:** the Windows installer is self-signed as `365-Xperts Ltd`; other PCs do not automatically trust that certificate, and Windows may warn. The Mac build is ad-hoc signed, not Apple Developer ID signed or notarized; Gatekeeper may block the first launch. Managed devices may require IT approval. The Chrome build is an unpacked extension, not a Chrome Web Store listing. Android is not supported.
 
@@ -47,9 +47,9 @@ Created by **[Mahmoud Elgendi](https://github.com/Mahmoud-Elgendi)** with **365 
 
 Manual metadata is available for every provider. Several web endpoints are undocumented and may change. Errors preserve the last successful data and expose a reconnect/settings indicator.
 
-**Desktop login:** the primary button opens your default browser. Those cookies do not transfer into the desktop app. For automatic desktop sync, use **Use in-app sign-in for quota sync**. A provider can reject embedded sign-in; manual tracking remains available.
+**Desktop login:** choose **Connect Edge / Chrome companion** to pair your browser profile, sign in there, and verify usage through that browser. Browser cookies stay in the browser. For standalone operation without a companion, choose **Use in-app sign-in for quota sync**. See the [browser connection guide](docs/browser-sign-in.md). ElevenLabs uses its API key; manual tracking remains available.
 
-**Chrome login:** the extension uses your current Chrome profile's sessions and asks for site access provider by provider. It runs independently of the desktop app and does not sync settings with it.
+**Chrome login:** the extension uses your current Chrome profile's sessions and asks for site access provider by provider. It can run independently or act as the desktop browser companion. Desktop and popup settings remain separate.
 
 ## Chrome and setup previews
 

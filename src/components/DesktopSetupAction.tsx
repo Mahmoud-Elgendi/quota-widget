@@ -16,7 +16,7 @@ export function DesktopSetupAction() {
       <h3>Sign in from the native app</h3><p>This browser preview cannot open a native provider session. The desktop app must be built and running first.</p>
       <ol><li>Install Rust and the native build tools listed in SETUP.md.</li><li>In the project folder, stop the preview server and run:</li></ol>
       <div className="desktop-launch-command"><code>npm run desktop</code><button className="secondary" onClick={() => void copy()}>{copied ? 'Copied' : 'Copy command'}</button></div>
-      <p>In the Quota desktop window, open Connect providers → Sign in. The main sign-in button opens your default browser; use the in-app option to connect a quota sync session.</p>
+      <p>In the Quota desktop window, open Connect providers → Sign in. Pair the Edge / Chrome companion for browser-based sync, or use the in-app sign-in option for a standalone session.</p>
       {copyError && <p role="status">{copyError}</p>}
     </section>}
   </div>;

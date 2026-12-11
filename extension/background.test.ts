@@ -1,8 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { freshState } from './model';
 import type { ExtensionState } from './model';
+import { adapterById } from '../src/adapters';
+import type { ProviderId } from '../src/types/quota';
 afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
-async function worker(id: 'claude' | 'google_flow' = 'claude', response: unknown = { data: { five_hour: { utilization: 25 } } }) {
+async function worker(id: ProviderId = 'claude', response: unknown = { data: { five_hour: { utilization: 25 } } }) {
   vi.resetModules();
   const state = freshState(); state.preferences.providers[id].enabled = true;
   const local: Record<string, unknown> = { 'quota-extension-v1': state }; const session: Record<string, unknown> = {};
@@ -13,7 +15,7 @@ async function worker(id: 'claude' | 'google_flow' = 'claude', response: unknown
     runtime: { id: 'test-extension', getURL: (path: string) => `chrome-extension://test-extension/${path}`, onMessage: { addListener: (fn: typeof receive) => { receive = fn; } }, onInstalled: event(), onStartup: event() },
     storage: { local: store(local), session: store(session) },
     permissions: { contains: vi.fn(async () => true), remove: vi.fn(async () => true) },
-    tabs: { create: vi.fn(async () => ({ id: 42 })), get: vi.fn(async () => ({ id: 42, status: 'complete', url: id === 'claude' ? 'https://claude.ai/' : 'https://flow.google.com/' })), remove: vi.fn(async () => {}), onUpdated: event(), onRemoved: event() },
+    tabs: { create: vi.fn(async () => ({ id: 42 })), get: vi.fn(async () => ({ id: 42, status: 'complete', url: adapterById[id].target })), remove: vi.fn(async () => {}), onUpdated: event(), onRemoved: event() },
     scripting: { executeScript: vi.fn(async () => [{ result: response }]), getRegisteredContentScripts: vi.fn(async () => []), registerContentScripts: vi.fn(async () => {}), unregisterContentScripts: vi.fn(async () => {}) },
     alarms: { get: vi.fn(async () => undefined), create: vi.fn(async () => {}), onAlarm: event() }, notifications: { create: vi.fn(async () => 'id') },
   };
@@ -25,6 +27,22 @@ async function worker(id: 'claude' | 'google_flow' = 'claude', response: unknown
   return { mock, local, send, receive, state: () => local['quota-extension-v1'] as ExtensionState };
 }
 describe('extension background lifecycle', () => {
+  it.each(['claude', 'chatgpt', 'cursor', 'magnific', 'midjourney', 'google_flow'] as const)('services desktop %s checks in the paired browser profile', async id => {
+    const w = await worker(id, { data: { remaining: 71 } });
+    w.local['quota-desktop-pairing-v1'] = { token: 'a'.repeat(64) };
+    const key = '00000000-0000-4000-8000-000000000001'; let polled = false; let result: unknown;
+    vi.stubGlobal('fetch', vi.fn(async (url: string, options: RequestInit) => {
+      if (url.endsWith('/result')) { result = JSON.parse(options.body as string); return new Response(null, { status: 204 }); }
+      if (polled) throw new Error('End poll'); polled = true;
+      return new Response(JSON.stringify({ job: { key, id, endpoint: '/api/test-usage' } }));
+    }));
+    const alarm = w.mock.alarms.onAlarm.addListener.mock.calls[0][0] as (v: { name: string }) => void;
+    alarm({ name: 'quota-desktop' });
+    await vi.waitFor(() => expect(result).toEqual({ key, data: { remaining: 71 } }));
+    expect(w.mock.scripting.executeScript).toHaveBeenCalledWith(expect.objectContaining({ world: 'MAIN', target: { tabId: 42 } }));
+    expect(w.mock.tabs.create).toHaveBeenCalledWith({ url: adapterById[id].target, active: false });
+    expect(w.mock.tabs.remove).toHaveBeenCalledExactlyOnceWith(42);
+  });
   it('normalizes quota and closes only its temporary tab after success', async () => {
     const w = await worker(); const result = await w.send({ type: 'sync', id: 'claude' });
     expect(result.ok).toBe(true); expect(w.state().quotas.claude?.windows[0].remaining).toBe(75);

@@ -6,7 +6,7 @@ on:
       ref:
         description: Release tag or commit to build
         required: true
-        default: v0.1.0
+        default: v0.1.1
 
 permissions:
   contents: read
@@ -47,7 +47,7 @@ jobs:
           APP=src-tauri/target/universal-apple-darwin/release/bundle/macos/Quota.app
           BIN="$APP/Contents/MacOS/quota-desktop"
           mkdir -p release-macos
-          ditto -c -k --sequesterRsrc --keepParent "$APP" release-macos/Quota_0.1.0_universal.app.zip
+          ditto -c -k --sequesterRsrc --keepParent "$APP" release-macos/Quota_$(node -p "require('./package.json').version")_universal.app.zip
           cp src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg release-macos/
           git rev-parse HEAD > release-macos/source-commit.txt
           lipo "$BIN" -verify_arch x86_64 arm64

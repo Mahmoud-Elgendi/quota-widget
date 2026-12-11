@@ -8,7 +8,7 @@ import { BrandIcon } from './BrandIcons';
 import { Icon } from './Icons';
 import { DesktopSetupAction } from './DesktopSetupAction';
 import { ClaudeWorkspacePicker } from './ClaudeWorkspacePicker';
-import { beginProviderLogin, type LoginMethod } from '../utils/providerLogin';
+import { beginProviderLogin, type LoginMethod, type BrowserConnection } from '../utils/providerLogin';
 
 type Step = 0 | 1 | 2 | 3;
 export function ConnectionWizard({ initialProvider, onFinish }: { initialProvider?: ProviderId; onFinish: (id: ProviderId) => void }) {
@@ -16,6 +16,7 @@ export function ConnectionWizard({ initialProvider, onFinish }: { initialProvide
   const [id, setId] = useState<ProviderId>(initialProvider ?? 'claude');
   const [opened, setOpened] = useState(false);
   const [loginMethod, setLoginMethod] = useState<LoginMethod>('browser');
+  const [browser, setBrowser] = useState<BrowserConnection>();
   const [key, setKey] = useState('');
   const [endpoint, setEndpoint] = useState(adapterById[id].endpoint);
   const [pending, setPending] = useState(false);
@@ -30,6 +31,14 @@ export function ConnectionWizard({ initialProvider, onFinish }: { initialProvide
   const [savedManual, setSavedManual] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
   const adapter = adapterById[id];
+  const browserReady = !!browser?.paired && !!browser.providers?.includes(id);
+  useEffect(() => {
+    if (!native || step !== 1 || id === 'elevenlabs') return;
+    let alive = true;
+    const refresh = () => { void command<BrowserConnection>('browser_connection').then(s => { if (alive) setBrowser(s); }).catch(() => {}); };
+    refresh(); const timer = setInterval(refresh, 1500);
+    return () => { alive = false; clearInterval(timer); };
+  }, [id, step]);
   useEffect(() => { heading.current?.focus({ preventScroll: true }); window.scrollTo({ top: 0 }); }, [step]);
   useEffect(() => { let active = true; void command<Snapshot>('load_state').then(s => { if (active) setEndpoint(withCurrentDefaults(s.preferences).providers[id].endpoint); }).catch(e => { if (active) setError(String(e)); }); return () => { active = false; }; }, [id]);
   async function run(action: () => Promise<void>) {
@@ -39,13 +48,14 @@ export function ConnectionWizard({ initialProvider, onFinish }: { initialProvide
   function choose(provider: ProviderId) { setId(provider); setOpened(false); setLoginMethod('browser'); setKey(''); setVerified(undefined); setManual(false); setError(''); setMessage(''); }
   async function openLogin(method: LoginMethod = 'browser') {
     await beginProviderLogin(id, adapter.target, method); setOpened(true); setLoginMethod(method);
-    setMessage(method === 'browser' ? 'Opened your default browser. Sign in there, then return. Your existing app sync session is unchanged.' : 'Sign in in the Quota provider window, then return here. This creates or renews the session used for automatic sync.');
+    setMessage(method === 'browser' ? 'Sign in using the browser profile you paired with Quota, then return. Verification checks usage in that browser.' : 'Sign in in the Quota provider window, then return here. This creates or renews the session used for automatic sync.');
   }
   async function completeLogin() {
     if (id === 'elevenlabs') {
       if (!key.trim()) throw new Error('Enter your ElevenLabs API key to continue.');
       await command('set_api_key', { key: key.trim() }); setKey('');
     } else {
+      if (!opened) throw new Error('Choose browser or in-app sign-in before continuing.');
       await command('finish_provider_login', { id });
     }
     setStep(2);
@@ -77,8 +87,8 @@ export function ConnectionWizard({ initialProvider, onFinish }: { initialProvide
     {step === 0 && <div className="provider-picker">{adapters.map(a => <button key={a.id} className={`provider-choice ${id === a.id ? 'selected' : ''}`} aria-pressed={id === a.id} onClick={() => choose(a.id)}><BrandIcon id={a.id}/><span><strong>{a.name}</strong><small>{a.id === 'elevenlabs' ? 'Connect with an API key' : 'Sign in to your subscription'}</small></span><span className="choice-radio">{id === a.id && <Icon name="check" size={12}/>}</span></button>)}</div>}
     {step === 1 && <>
       <div className="login-panel"><BrandIcon id={id}/><h3>{id === 'elevenlabs' ? 'A secure key for your subscription' : `Your existing ${adapter.name} subscription`}</h3><p>{id === 'elevenlabs' ? 'ElevenLabs shares quota through its official API. Your key is stored in your operating system’s credential vault.' : 'Sign in using your default browser, such as Edge or Chrome, then return to Quota.'}</p>
-        {!native ? <DesktopSetupAction/> : id === 'elevenlabs' ? <><button className="secondary" disabled={pending} onClick={() => void run(() => openLogin('browser'))}>Open ElevenLabs account<Icon name="external" size={15}/></button><label className="field">ElevenLabs API key<input type="password" autoComplete="off" value={key} disabled={pending} onChange={e => setKey(e.target.value)} placeholder="Paste your API key"/></label></> : <button className="primary" disabled={pending} onClick={() => void run(() => openLogin('browser'))}>{opened && loginMethod === 'browser' ? 'Reopen in default browser' : `Sign in to ${adapter.name}`}<Icon name="external" size={16}/></button>}
-        {native && id !== 'elevenlabs' && <div className="browser-signin-details"><p>Browser cookies stay in your browser. Your saved Quota sync session keeps working; to create or renew it, use the in-app option below.</p><button className="secondary" disabled={pending} onClick={() => void run(() => openLogin('app'))}>Use in-app sign-in for quota sync<Icon name="desktop" size={15}/></button></div>}
+        {!native ? <DesktopSetupAction/> : id === 'elevenlabs' ? <><button className="secondary" disabled={pending} onClick={() => void run(() => openLogin('browser'))}>Open ElevenLabs account<Icon name="external" size={15}/></button><label className="field">ElevenLabs API key<input type="password" autoComplete="off" value={key} disabled={pending} onChange={e => setKey(e.target.value)} placeholder="Paste your API key"/></label></>  : <><button className="secondary" disabled={pending || !browser?.ready} onClick={() => void run(async () => { await command('pair_browser', { id }); setMessage('In your browser, connect the Quota companion and allow this provider. Then return here to continue sign-in.'); })}>{browserReady ? 'Reconnect browser companion' : 'Connect Edge / Chrome companion'}<Icon name="external" size={15}/></button><p role="status">{browser?.error ?? (browserReady ? browser?.online ? 'Browser companion connected.' : 'Paired browser is offline. Open it or reconnect.' : 'Browser sign-in requires the Quota companion in that browser profile.')}</p><button className="primary" disabled={pending || !browserReady || !browser?.online} onClick={() => void run(() => openLogin('browser'))}>{opened && loginMethod === 'browser' ? 'Reopen in paired browser' : `Sign in to ${adapter.name}`}<Icon name="external" size={16}/></button></>}
+        {native && id !== 'elevenlabs' && <div className="browser-signin-details"><p>Browser cookies stay in your browser. The companion sends usage data to this desktop app. To connect without a companion, choose in-app sign-in.</p><button className="secondary" disabled={pending} onClick={() => void run(() => openLogin('app'))}>Use in-app sign-in for quota sync<Icon name="desktop" size={15}/></button></div>}
         <span className="privacy-line"><Icon name="lock" size={13}/> {id === 'elevenlabs' ? 'Stored in the OS vault, never in preferences' : 'Your password stays on the provider’s own page'}</span>
       </div>
       <button className="manual-alternative" disabled={pending} onClick={() => { setManual(true); setStep(2); }}>Prefer to enter quotas yourself? Use manual tracking <Icon name="arrow" size={13}/></button>
@@ -89,6 +99,6 @@ export function ConnectionWizard({ initialProvider, onFinish }: { initialProvide
     </>}
     {step === 3 && <div className="wizard-success"><span className="success-check"><Icon name="check" size={28}/></span><div className="success-provider"><BrandIcon id={id}/><strong>{adapter.name}</strong><span>{savedManual ? 'Manual tracking' : 'Quota verified'}</span></div><p>{savedManual ? 'Your values are saved locally and clearly marked as manual. Update them whenever you need.' : 'Your quota will refresh on your sync schedule. Countdown timers update locally.'}</p><div className="success-details"><span><Icon name="desktop" size={15}/> Windows & macOS desktop app</span><span><Icon name="lock" size={15}/> Sync sessions stay on this device</span></div></div>}
     {error && <p className="inline-error" role="alert">{error}</p>}{message && <p className="feedback" role="status"><Icon name="check" size={16}/>{message}</p>}
-    <footer className="wizard-actions">{step > 0 && step < 3 ? <button className="wizard-back" disabled={pending} onClick={() => { setStep((step - 1) as Step); setError(''); setMessage(''); }}><Icon name="back" size={14}/>Back</button> : <span className="wizard-helper">{step === 0 ? 'Your subscriptions. One quiet place.' : 'Ready whenever you are.'}</span>}<div>{step === 0 && <button className="primary" onClick={() => { setStep(1); setError(''); }}>Continue with {adapter.name}<Icon name="arrow" size={14}/></button>}{step === 1 && <button className="primary" disabled={!native || pending || (id === 'elevenlabs' && !key.trim())} onClick={() => void run(completeLogin)}>{pending ? 'Saving…' : id === 'elevenlabs' ? 'Save key & continue' : opened && loginMethod === 'app' ? 'I’ve signed in' : 'Check saved app session'}<Icon name="arrow" size={14}/></button>}{step === 2 && <button className="primary" disabled={pending || (!manual && !verified)} onClick={() => void run(finish)}>{pending ? 'Adding…' : 'Add to my widget'}<Icon name="check" size={15}/></button>}{step === 3 && <><button className="secondary" onClick={() => { choose('claude'); setStep(0); setMessage(''); }}>Connect another</button><button className="primary" onClick={() => onFinish(id)}>Done<Icon name="check" size={15}/></button></>}</div></footer>
+    <footer className="wizard-actions">{step > 0 && step < 3 ? <button className="wizard-back" disabled={pending} onClick={() => { setStep((step - 1) as Step); setError(''); setMessage(''); }}><Icon name="back" size={14}/>Back</button> : <span className="wizard-helper">{step === 0 ? 'Your subscriptions. One quiet place.' : 'Ready whenever you are.'}</span>}<div>{step === 0 && <button className="primary" onClick={() => { setStep(1); setError(''); }}>Continue with {adapter.name}<Icon name="arrow" size={14}/></button>}{step === 1 && <button className="primary" disabled={!native || pending || (id === 'elevenlabs' ? !key.trim() : !opened)} onClick={() => void run(completeLogin)}>{pending ? 'Saving…' : id === 'elevenlabs' ? 'Save key & continue' : 'I’ve signed in'}<Icon name="arrow" size={14}/></button>}{step === 2 && <button className="primary" disabled={pending || (!manual && !verified)} onClick={() => void run(finish)}>{pending ? 'Adding…' : 'Add to my widget'}<Icon name="check" size={15}/></button>}{step === 3 && <><button className="secondary" onClick={() => { choose('claude'); setStep(0); setMessage(''); }}>Connect another</button><button className="primary" onClick={() => onFinish(id)}>Done<Icon name="check" size={15}/></button></>}</div></footer>
   </section>;
 }

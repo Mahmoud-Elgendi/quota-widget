@@ -10,7 +10,10 @@ describe('native provider sign-in choices', () => {
     expect(markup).toContain('Sign in using your default browser');
     expect(markup).toContain('Use in-app sign-in for quota sync');
     expect(markup).toContain('Browser cookies stay in your browser.');
-    expect(markup).toContain('Check saved app session');
+    expect(markup).toContain('Connect Edge / Chrome companion');
+    expect(markup).toContain('Browser sign-in requires the Quota companion');
+    const signin = markup.match(/<button[^>]*>Sign in to Claude[\s\S]*?<\/button>/)?.[0];
+    expect(signin).toContain('disabled');
     expect(markup).not.toContain('A dedicated sign-in window opens inside Quota');
   });
 });

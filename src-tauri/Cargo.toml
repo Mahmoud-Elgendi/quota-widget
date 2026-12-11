@@ -1,6 +1,6 @@
 [package]
 name = "quota-desktop"
-version = "0.1.0"
+version = "0.1.1"
 description = "A private, standalone AI quota desktop widget"
 authors = ["Mahmoud Elgendi", "365 Xperts Ltd"]
 license = "MIT"
@@ -23,7 +23,8 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
 keyring = { version = "3", features = ["apple-native", "windows-native"] }
-tokio = { version = "1", features = ["time", "sync"] }
+tokio = { version = "1", features = ["time", "sync", "net"] }
+axum = { version = "0.8", default-features = false, features = ["http1", "json", "tokio"] }
 uuid = { version = "1", features = ["v4"] }
 
 [target.'cfg(target_os = "windows")'.dependencies]

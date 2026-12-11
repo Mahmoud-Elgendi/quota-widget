@@ -1,3 +1,4 @@
+mod browser_bridge;
 mod browser_login;
 mod desktop_pin;
 mod elevenlabs;
@@ -119,6 +120,12 @@ async fn sync_provider(
     authorize(&window)?;
     if id == "elevenlabs" {
         elevenlabs::fetch().await
+    } else if app.state::<Store>().read()?.preferences["providers"][&id]["sessionSource"]
+        == "browser"
+    {
+        app.state::<browser_bridge::Bridge>()
+            .fetch(id, target, endpoint)
+            .await
     } else {
         webview_worker::fetch(app, id, target, endpoint).await
     }
@@ -126,10 +133,53 @@ async fn sync_provider(
 #[tauri::command]
 async fn connect_provider(app: AppHandle, window: WebviewWindow, id: String) -> Result<(), String> {
     authorize(&window)?;
+    browser_login::login_url(&id)?;
+    if id != "elevenlabs" {
+        let status = app.state::<browser_bridge::Bridge>().status();
+        if status["paired"] != true
+            || !status["providers"]
+                .as_array()
+                .is_some_and(|providers| providers.contains(&json!(id)))
+        {
+            return Err("Connect this provider through the Quota browser companion first, or use in-app sign-in.".into());
+        }
+    }
     // None delegates HTTPS handling to the OS default browser (Edge, Chrome, etc.).
     app.opener()
         .open_url(browser_login::login_url(&id)?, None::<&str>)
-        .map_err(|_| "Could not open the default browser. Check your OS browser settings.".into())
+        .map_err(|_| {
+            "Could not open the default browser. Check your OS browser settings.".to_string()
+        })?;
+    if id != "elevenlabs" {
+        app.state::<Store>()
+            .update(|d| d.preferences["providers"][&id]["sessionSource"] = json!("browser"))?;
+        changed(&app);
+    }
+    Ok(())
+}
+#[tauri::command]
+fn browser_connection(
+    window: WebviewWindow,
+    bridge: State<browser_bridge::Bridge>,
+) -> Result<Value, String> {
+    authorize(&window)?;
+    Ok(bridge.status())
+}
+#[tauri::command]
+fn pair_browser(app: AppHandle, window: WebviewWindow, id: String) -> Result<(), String> {
+    authorize(&window)?;
+    let url = app.state::<browser_bridge::Bridge>().pairing_url(&id)?;
+    app.opener()
+        .open_url(url, None::<&str>)
+        .map_err(|_| "Could not open browser pairing".into())
+}
+#[tauri::command]
+async fn disconnect_browser(
+    window: WebviewWindow,
+    bridge: State<'_, browser_bridge::Bridge>,
+) -> Result<(), String> {
+    authorize(&window)?;
+    bridge.disconnect().await
 }
 #[tauri::command]
 async fn connect_provider_in_app(
@@ -141,7 +191,11 @@ async fn connect_provider_in_app(
     authorize(&window)?;
     let canonical = browser_login::login_url(&id)?;
     let (_, target) = webview_worker::validate_urls(canonical, &target)?;
-    webview_worker::connect(app, id, target.to_string()).await
+    webview_worker::connect(app.clone(), id.clone(), target.to_string()).await?;
+    app.state::<Store>()
+        .update(|d| d.preferences["providers"][&id]["sessionSource"] = json!("app"))?;
+    changed(&app);
+    Ok(())
 }
 #[tauri::command]
 async fn finish_provider_login(
@@ -363,6 +417,7 @@ pub fn run() {
             None,
         ))
         .manage(AlertGate(Mutex::new(())))
+        .manage(browser_bridge::Bridge::default())
         .setup(|app| {
             let store = Store::open(app.path().app_data_dir()?.join("state.json"))
                 .map_err(std::io::Error::other)?;
@@ -370,6 +425,10 @@ pub fn run() {
             let position = saved.position;
             let needs_setup = saved.preferences.get("providers").is_none();
             app.manage(store);
+            let bridge = app.state::<browser_bridge::Bridge>().inner().clone();
+            tauri::async_runtime::spawn(async move {
+                bridge.start().await;
+            });
             if let Some(window) = app.get_webview_window("main") {
                 if let Some((x, y)) = position {
                     // Disconnected monitors must not leave the widget unreachable.
@@ -430,6 +489,9 @@ pub fn run() {
             delete_api_key,
             sync_provider,
             connect_provider,
+            browser_connection,
+            pair_browser,
+            disconnect_browser,
             connect_provider_in_app,
             finish_provider_login,
             open_settings,

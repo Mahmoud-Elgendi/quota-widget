@@ -1,10 +1,10 @@
 # Quota for Chrome · 365-Xperts Ltd
 
-This Manifest V3 extension runs independently of the Windows/macOS desktop app. It uses the current Chrome profile's provider sessions; no desktop install, local server, browser-cookie import, or native messaging host is required. Desktop and extension settings do not sync.
+This Manifest V3 extension works in Chrome and Edge. It uses the current browser profile's provider sessions, without importing cookies. It can run independently as a popup, or pair with the Windows/macOS desktop app as an optional browser companion. Desktop and popup settings remain separate. For desktop sign-in, follow [the browser connection guide](https://github.com/Mahmoud-Elgendi/quota-widget/blob/main/docs/browser-sign-in.md).
 
 ## Install on another PC
 
-1. Extract `Quota-Chrome-0.1.0.zip` to a folder you will keep on that PC.
+1. Extract `Quota-Chrome-0.1.1.zip` to a folder you will keep on that PC.
 2. Open `chrome://extensions` in Chrome and enable **Developer mode**.
 3. Choose **Load unpacked**, then select the extracted folder containing `manifest.json`.
 4. Pin **Quota · 365-Xperts Ltd** using Chrome's Extensions menu.
@@ -23,9 +23,9 @@ This is an unpacked developer distribution, not a Chrome Web Store listing or en
 
 ## Privacy and lifecycle
 
-Only `storage`, `scripting`, and `alarms` are requested at installation. Host access is requested separately for each selected provider; notification permission is optional. There is no cookies API permission, browsing-history permission, all-sites access, external messaging, analytics, remote code, or hosted account service. `Disconnect & remove access` disables the provider, removes its cached quota/errors, removes its site grant, and forgets its session API key if applicable. Manual settings remain for reconnecting.
+Installation requests `storage`, `scripting`, `alarms`, and loopback host access (`http://127.0.0.1/*`) for optional desktop pairing. The connection relay runs only on port 47831 and `/connect`; it removes the single-use code from history. Host access is requested separately for each selected provider; notification permission is optional. There is no cookies API permission, browsing-history permission, all-sites access, external messaging, analytics, remote code, or hosted account service. `Disconnect & remove access` disables the provider, removes its cached quota/errors, removes its site grant, and forgets its session API key if applicable. Manual settings remain for reconnecting.
 
-Automatic checks run sequentially every 15 minutes while Chrome is running. Each uses a temporary inactive tab in the current Chrome profile; it is closed on success, failure, or the 20-second deadline. Existing user tabs are never navigated, reloaded, or closed. Chrome can delay alarms while asleep. Provider pages/challenges can reject automated reads; open the sign-in page, complete the challenge yourself, and retry, or use manual tracking. Last successful quotas are retained on errors and show a status indicator. Local countdowns never invent refreshed quota.
+Independent popup checks run sequentially every 15 minutes while the browser is running. Desktop companion jobs use the native widget schedule and an authenticated local job/result transport; a 30-second alarm resumes suspended workers. Each uses a temporary inactive tab in the current Chrome profile; it is closed on success, failure, or the 20-second deadline. Existing user tabs are never navigated, reloaded, or closed. Chrome can delay alarms while asleep. Provider pages/challenges can reject automated reads; open the sign-in page, complete the challenge yourself, and retry, or use manual tracking. Last successful quotas are retained on errors and show a status indicator. Local countdowns never invent refreshed quota.
 
 Optional Chrome notifications cover low quota (15%), reported reset times, and reset banks expiring within 48 hours. Duplicate alerts are suppressed per known cycle. Chrome/OS notification settings can suppress delivery.
 
@@ -41,3 +41,5 @@ npm run extension:dev
 The build creates `extension-dist` with bundled local JavaScript, CSS, and an icon. `extension:dev` serves the extension UI preview at `http://127.0.0.1:1421`; it explicitly displays sample data and disables provider access. Use Chrome's Load unpacked flow to exercise the real extension APIs. No real-provider Chrome extension verification or Web Store review is claimed until recorded separately.
 
 Validation on December 10, 2026: TypeScript and production builds passed, along with 115 shared/extension tests. Tests exercise page fetches, workspace discovery, session/host boundaries, accidental credential endpoint rejection, manual validation, API-key session storage, retained quotas on errors, and temporary-tab cleanup after success/failure/timeout. The popup, provider chooser, Flow setup, and manual form were visually inspected in the browser preview. Real-provider Chrome extension operation, live permission prompts, alarms, and Chrome notification delivery still require validation after loading the extension.
+
+Version 0.1.1 adds optional authenticated desktop pairing, Edge installation support, and the correct `www.midjourney.com` permission. Automated tests cover browser-to-desktop transport across all six web providers; live pairing and provider sign-in still need checking in the user's browser profile.

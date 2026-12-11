@@ -25,6 +25,7 @@ export interface FieldMapping {
   unit: QuotaWindow['unit']; usedInstead: boolean;
 }
 export interface ProviderConfig {
+  sessionSource?: 'app' | 'browser';
   enabled: boolean; endpoint: string; renewsAt?: string;
   resetBank?: ProviderQuota['resetBank']; manualWindows?: QuotaWindow[];
   mappings?: FieldMapping[];

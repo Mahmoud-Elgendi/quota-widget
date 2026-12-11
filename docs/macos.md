@@ -4,12 +4,12 @@ Quota targets **macOS 14 or newer**. The universal build contains native **Apple
 
 ## Install
 
-1. Download `Quota_0.1.0_universal.dmg` from the [v0.1.0 release](https://github.com/Mahmoud-Elgendi/quota-widget/releases/tag/v0.1.0).
+1. Download `Quota_0.1.1_universal.dmg` from the [latest release](https://github.com/Mahmoud-Elgendi/quota-widget/releases/latest).
 2. Open the disk image and drag **Quota.app** into **Applications**.
 3. Eject the disk image and open Quota from Applications.
 4. Connect providers using the app's wizard. Desktop sync sessions are separate from Safari, Chrome, and Edge sessions.
 
-`Quota_0.1.0_universal.app.zip` is also provided as an alternative archive of the app. Extract it and move Quota.app into Applications. `SHA256SUMS-macos.txt` contains hashes for both Mac downloads.
+`Quota_0.1.1_universal.app.zip` is also provided as an alternative archive of the app. Extract it and move Quota.app into Applications. `SHA256SUMS-macos.txt` contains hashes for both Mac downloads.
 
 ## Signing and Gatekeeper
 

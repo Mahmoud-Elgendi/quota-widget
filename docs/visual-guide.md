@@ -10,7 +10,7 @@ Open Settings → **Connect providers**. Choose an existing subscription, then c
 
 ## 2. Sign in to the subscription
 
-In the installed desktop app, **Sign in** opens the default browser. Browser cookies do not transfer into Quota. Use **Use in-app sign-in for quota sync** to create or renew the isolated session used by automatic sync, then close that provider window and return. The preview below shows **Open desktop setup** because browser preview pages cannot authenticate the desktop app.
+In the installed desktop app, first pair the **Edge / Chrome companion** for browser-based usage checks, then sign in in that browser profile and verify quota access. Browser cookies stay in the browser. Alternatively use **Use in-app sign-in for quota sync** without an extension. Follow the [current browser connection guide](browser-sign-in.md); screenshots below show the 0.1.0 browser preview and do not show the new 0.1.1 companion controls. The preview's **Open desktop setup** action does not authenticate the desktop app.
 
 ![Sign-in step in the desktop design preview](screenshots/setup-sign-in.jpg)
 

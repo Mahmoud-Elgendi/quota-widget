@@ -3,6 +3,7 @@ import { normalized } from '../src/adapters/shared';
 import type { ProviderId } from '../src/types/quota';
 import { displayQuota, endpointFor, hydrate, permission, provider, validateConfig, type ExtensionState } from './model';
 import { pageFetch } from './pageFetch';
+import { pumpDesktop } from './desktopBridge';
 const STORE = 'quota-extension-v1';
 type Reply = { data?: unknown; error?: string };
 let writes = Promise.resolve();
@@ -103,12 +104,18 @@ async function initialize() {
   await chrome.storage.local.setAccessLevel({ accessLevel: 'TRUSTED_CONTEXTS' });
   await chrome.storage.session.setAccessLevel({ accessLevel: 'TRUSTED_CONTEXTS' });
   if (!await chrome.alarms.get('quota-sync')) await chrome.alarms.create('quota-sync', { periodInMinutes: 15 });
+  if (!await chrome.alarms.get('quota-desktop')) await chrome.alarms.create('quota-desktop', { periodInMinutes: .5 });
+  void pumpDesktop(fetchProvider);
   await flowScripts();
 }
 chrome.runtime.onInstalled.addListener(() => { void initialize(); });
 chrome.runtime.onStartup.addListener(() => { void initialize(); });
-chrome.alarms.onAlarm.addListener(alarm => { if (alarm.name === 'quota-sync') void syncAll(); });
+chrome.alarms.onAlarm.addListener(alarm => { if (alarm.name === 'quota-sync') void syncAll(); if (alarm.name === 'quota-desktop') void pumpDesktop(fetchProvider); });
 chrome.runtime.onMessage.addListener((message, sender, respond) => {
+  if (message?.type === 'desktop_pair_page') {
+    if (sender.id !== chrome.runtime.id || sender.frameId !== 0 || sender.url !== 'http://127.0.0.1:47831/connect' || typeof message.hash !== 'string' || !/^#[a-f0-9]{32}\/(claude|chatgpt|cursor|magnific|midjourney|google_flow)$/.test(message.hash)) return false;
+    void chrome.tabs.create({ url: chrome.runtime.getURL('pair.html') + message.hash, active: true }).then(() => respond({ ok: true })); return true;
+  }
   if (message?.type === 'flow_result') {
     if (sender.id === chrome.runtime.id && sender.frameId === 0 && sender.tab?.id && sender.url?.startsWith('https://flow.google.com/')) {
       const waiting = flowPending.get(sender.tab.id);
@@ -123,6 +130,7 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
   if (sender.id !== chrome.runtime.id || sender.tab && !sender.url?.startsWith(chrome.runtime.getURL('')) || !sender.url?.startsWith(chrome.runtime.getURL(''))) return false;
   void (async () => {
     switch (message?.type) {
+      case 'desktop_wake': await initialize(); return;
       case 'state': return read();
       case 'save': { const id = provider(message.id); const config = validateConfig(id, message.config); await update(s => { s.preferences.providers[id] = config; delete s.errors[id]; }); return read(); }
       case 'connect': { const id = provider(message.id); if (!await chrome.permissions.contains({ origins: [permission(id)] })) throw new Error('Grant provider access first.'); if (id === 'google_flow') await flowScripts(); await chrome.tabs.create({ url: id === 'elevenlabs' ? 'https://elevenlabs.io/app/subscription' : adapterById[id].target, active: true }); return; }
